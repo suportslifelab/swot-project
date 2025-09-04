@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>インタラクティブSWOT分析入門</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm & Harmonious -->
+    <!-- Application Structure Plan: The SPA is designed as a guided, multi-section tutorial that follows a "Learn, See, Do" pedagogical model. It begins with an introduction (Learn), moves to an interactive example (See), and culminates in a workspace where users can perform their own analysis and strategy synthesis (Do). This sequential, interactive flow is chosen to transform a passive reading document into an active learning experience, making the abstract concepts of SWOT analysis tangible and memorable for students. -->
+    <!-- Visualization & Content Choices: 1. SWOT Definitions -> Goal: Inform/Organize -> Viz: Interactive 2x2 Grid (HTML/CSS) -> Interaction: Click-to-reveal definitions -> Justification: Breaks down the core concept into digestible, user-triggered chunks. 2. Analysis Example -> Goal: Inform -> Viz: Themed 2x2 Grid (HTML/CSS) -> Justification: Provides a clear, concrete example of the analysis in action. 3. Interactive Workspace -> Goal: Organize/Relationships -> Viz: Input-based 2x2 Grid + Dropdown-based Strategy Builder (HTML/CSS/JS) -> Interaction: User inputs data and combines it to form strategies -> Justification: This is the core of the active learning process, allowing users to apply the concepts they've learned in a guided environment. No charting libraries are needed as the source material is qualitative. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            background-color: #F5F5DC; /* Beige */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease-in-out;
+        }
+        .interactive-card {
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .definition {
+            display: none;
+            border-top: 2px solid #DEB887; /* BurlyWood */
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+        .btn-primary {
+            background-color: #A0522D; /* Sienna */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: #804224;
+        }
+    </style>
+</head>
+<body class="text-[#5D4037]">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-[#A0522D] mb-4">SWOT分析をはじめよう！</h1>
+            <p class="text-lg text-gray-700">最強の「作戦地図」の作り方を、クリックしながら楽しく学んでいきましょう。</p>
+        </header>
+
+        <!-- Section 1: What is SWOT? -->
+        <section id="what-is-swot" class="card p-8 mb-12">
+            <h2 class="text-3xl font-bold text-[#A0522D] mb-4">■ SWOTって、なんだろう？</h2>
+            <p class="mb-6">SWOT（スウォット）分析は、冒険に出る前の「作戦地図」作りや、試合前の「健康診断」のようなもの。チームやプロジェクトが「今、どんな状況か」を把握し、「これからどうすればもっと良くなるか」という未来への作戦を立てるための、パワフルな道具です。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="interactive-card p-6 border-2 border-dashed border-[#DEB887]" onclick="toggleDefinition(this)">
+                    <h3 class="text-2xl font-bold">４つの視点</h3>
+                    <p class="text-gray-600">クリックして詳細を見る</p>
+                    <div class="definition text-left">
+                        <p><span class="font-bold text-lg">S</span>trength (強み)</p>
+                        <p><span class="font-bold text-lg">W</span>eakness (弱み)</p>
+                        <p><span class="font-bold text-lg">O</span>pportunity (機会)</p>
+                        <p><span class="font-bold text-lg">T</span>hreat (脅威)</p>
+                    </div>
+                </div>
+                <div class="interactive-card p-6 border-2 border-dashed border-[#DEB887]" onclick="toggleDefinition(this)">
+                    <h3 class="text-2xl font-bold">大事なポイント</h3>
+                    <p class="text-gray-600">クリックして詳細を見る</p>
+                    <div class="definition text-left">
+                        <p class="mb-2"><span class="font-bold">内部要因 (自分たちのこと):</span><br>強み(S) / 弱み(W)</p>
+                        <p><span class="font-bold">外部要因 (周りのこと):</span><br>機会(O) / 脅威(T)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Example -->
+        <section id="example" class="card p-8 mb-12">
+            <h2 class="text-3xl font-bold text-[#A0522D] mb-4">■ 具体例で見てみよう！</h2>
+            <p class="mb-6">とある高校のバスケ部が「もっと強くなるには？」をテーマに分析した例です。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                <div class="p-4 bg-[#f0f9f0] rounded-lg">
+                    <h4 class="font-bold text-xl text-green-800">プラス要因（追い風）</h4>
+                    <div class="mt-4 p-4 bg-white rounded">
+                        <h5 class="font-bold">S 強み (内部)</h5>
+                        <ul class="list-disc list-inside mt-2">
+                            <li>すごいシューターがいる</li>
+                            <li>チームワークは抜群</li>
+                        </ul>
+                    </div>
+                    <div class="mt-4 p-4 bg-white rounded">
+                        <h5 class="font-bold">O 機会 (外部)</h5>
+                        <ul class="list-disc list-inside mt-2">
+                            <li>新しいリーグ戦が始まる</li>
+                            <li>動画編集が得意な新入生が入部</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="p-4 bg-[#fff0f0] rounded-lg">
+                    <h4 class="font-bold text-xl text-red-800">マイナス要因（向かい風）</h4>
+                    <div class="mt-4 p-4 bg-white rounded">
+                        <h5 class="font-bold">W 弱み (内部)</h5>
+                        <ul class="list-disc list-inside mt-2">
+                            <li>平均身長が低い</li>
+                            <li>練習メニューが単調</li>
+                        </ul>
+                    </div>
+                    <div class="mt-4 p-4 bg-white rounded">
+                        <h5 class="font-bold">T 脅威 (外部)</h5>
+                        <ul class="list-disc list-inside mt-2">
+                            <li>ライバル校に強力な留学生</li>
+                            <li>体育館が工事で使えない日が増える</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interactive Workspace -->
+        <section id="workspace" class="card p-8 mb-12">
+            <h2 class="text-3xl font-bold text-[#A0522D] mb-2">■ さあ、君の番だ！</h2>
+            <p class="mb-6">君が分析したいテーマについて、各項目に思いつくことを入力してみよう。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <h3 class="font-bold text-xl mb-2">S 強み</h3>
+                    <textarea id="user-s" class="w-full h-32 p-2 border border-[#DEB887] rounded" placeholder="自分たちの武器や得意なこと..."></textarea>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl mb-2">W 弱み</h3>
+                    <textarea id="user-w" class="w-full h-32 p-2 border border-[#DEB887] rounded" placeholder="自分たちの課題や苦手なこと..."></textarea>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl mb-2">O 機会</h3>
+                    <textarea id="user-o" class="w-full h-32 p-2 border border-[#DEB887] rounded" placeholder="周りにあるチャンスや追い風..."></textarea>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl mb-2">T 脅威</h3>
+                    <textarea id="user-t" class="w-full h-32 p-2 border border-[#DEB887] rounded" placeholder="周りにあるピンチや向かい風..."></textarea>
+                </div>
+            </div>
+            <div class="text-center">
+                <button class="btn-primary" onclick="generateStrategies()">作戦を考える！</button>
+            </div>
+        </section>
+
+        <!-- Section 4: Strategy Builder -->
+        <section id="strategy-builder" class="card p-8 mb-12 hidden">
+            <h2 class="text-3xl font-bold text-[#A0522D] mb-4">■ 分析から「作戦」を立てる！</h2>
+            <p class="mb-6">入力した項目を掛け合わせて、未来の作戦を考えよう。例えば、バスケ部の例なら「すごいシューターがいる(強み) × 新しいリーグ戦が始まる(機会) ⇒ エースとして得点王を狙う作戦」のように！</p>
+            <div class="bg-[#fdfaf2] p-6 rounded-lg border-2 border-[#DEB887]">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                    <select id="factor1" class="w-full p-2 border border-[#DEB887] rounded"></select>
+                    <select id="factor2" class="w-full p-2 border border-[#DEB887] rounded"></select>
+                </div>
+                <div class="text-center text-2xl font-bold my-4">⇓</div>
+                <div id="strategy-result" class="text-center font-bold text-xl bg-white p-4 rounded border border-dashed border-[#A0522D]">
+                    項目を選択して、作戦を考えよう
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function toggleDefinition(element) {
+            const definition = element.querySelector('.definition');
+            if (definition.style.display === 'block') {
+                definition.style.display = 'none';
+            } else {
+                definition.style.display = 'block';
+            }
+        }
+
+        function generateStrategies() {
+            const s = document.getElementById('user-s').value.split('\n').filter(Boolean);
+            const w = document.getElementById('user-w').value.split('\n').filter(Boolean);
+            const o = document.getElementById('user-o').value.split('\n').filter(Boolean);
+            const t = document.getElementById('user-t').value.split('\n').filter(Boolean);
+
+            if (s.length === 0 && w.length === 0 && o.length === 0 && t.length === 0) {
+                alert('少なくとも1つの項目に入力してください。');
+                return;
+            }
+
+            const factor1 = document.getElementById('factor1');
+            const factor2 = document.getElementById('factor2');
+            
+            factor1.innerHTML = '<option value="">要素1を選択...</option>';
+            factor2.innerHTML = '<option value="">要素2を選択...</option>';
+
+            s.forEach(item => factor1.innerHTML += `<option value="S">${item} (強み)</option>`);
+            w.forEach(item => factor1.innerHTML += `<option value="W">${item} (弱み)</option>`);
+            o.forEach(item => factor1.innerHTML += `<option value="O">${item} (機会)</option>`);
+            t.forEach(item => factor1.innerHTML += `<option value="T">${item} (脅威)</option>`);
+            
+            s.forEach(item => factor2.innerHTML += `<option value="S">${item} (強み)</option>`);
+            w.forEach(item => factor2.innerHTML += `<option value="W">${item} (弱み)</option>`);
+            o.forEach(item => factor2.innerHTML += `<option value="O">${item} (機会)</option>`);
+            t.forEach(item => factor2.innerHTML += `<option value="T">${item} (脅威)</option>`);
+
+            document.getElementById('strategy-builder').classList.remove('hidden');
+            document.getElementById('strategy-builder').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        const factor1Select = document.getElementById('factor1');
+        const factor2Select = document.getElementById('factor2');
+        const strategyResult = document.getElementById('strategy-result');
+
+        function updateStrategyResult() {
+            const val1 = factor1Select.value;
+            const val2 = factor2Select.value;
+            
+            if (!val1 || !val2) {
+                 strategyResult.textContent = '項目を選択して、作戦を考えよう';
+                 return;
+            }
+
+            let resultText = '';
+            if (val1 === 'S' && val2 === 'O') resultText = '【積極策】強み × 機会';
+            else if (val1 === 'S' && val2 === 'T') resultText = '【差別化策】強み × 脅威';
+            else if (val1 === 'W' && val2 === 'O') resultText = '【改善策】弱み × 機会';
+            else if (val1 === 'W' && val2 === 'T') resultText = '【回避・防御策】弱み × 脅威';
+            else resultText = '作戦を考えよう！';
+            
+            strategyResult.textContent = resultText;
+        }
+
+        factor1Select.addEventListener('change', updateStrategyResult);
+        factor2Select.addEventListener('change', updateStrategyResult);
+
+    </script>
+</body>
+</html>
