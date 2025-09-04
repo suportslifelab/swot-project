@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>探究ミッション決定ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm & Harmonious -->
+    <!-- Application Structure Plan: The SPA is designed as a guided, four-step wizard to walk students through the mission finalization process. Step 1: Inputting the four strategies from their prior analysis. Step 2: A deliberation and selection interface to choose the single best strategy. Step 3: A structured form to translate the chosen strategy into a formal mission statement. Step 4: A final "submission-ready" output view with copy/print functionality. This linear, step-by-step structure is ideal for guiding a group through a decision-making and synthesis task, ensuring they complete each phase before moving on. -->
+    <!-- Visualization & Content Choices: 1. Strategy Input -> Goal: Organize -> Viz: Four text areas in a card layout -> Justification: Clearly separates the inputs. 2. Strategy Selection -> Goal: Compare -> Viz: Four interactive, clickable cards -> Interaction: A click selects a card, highlights it, and enables the next step -> Justification: Provides a clear, tactile way for a group to make a final decision. 3. Mission Formulation -> Goal: Organize -> Viz: A structured form with three input fields based on the pedagogical framework ("Who," "What," "How") -> Justification: Scaffolds the process of creating a well-defined mission statement. 4. Final Output -> Goal: Inform -> Viz: A formatted text block -> Interaction: "Copy to Clipboard" and "Print" buttons -> Justification: Creates a tangible, submittable artifact from the process. All implemented with HTML/CSS/JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            background-color: #F5F5DC; /* Beige */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease-in-out;
+        }
+        .step-title {
+            border-bottom: 2px solid #DEB887; /* BurlyWood */
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn-primary {
+            background-color: #A0522D; /* Sienna */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        .btn-primary:disabled {
+            background-color: #CD853F; /* Peru */
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background-color: #F5F5F5;
+            color: #A0522D;
+            border: 1px solid #A0522D;
+        }
+        .selection-card {
+            cursor: pointer;
+            border: 2px dashed #DEB887;
+            transition: all 0.2s ease-in-out;
+            min-height: 100px;
+        }
+        .selection-card.selected {
+            background-color: #8FBC8F; /* DarkSeaGreen */
+            border-style: solid;
+            color: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="text-[#5D4037]">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">探究ミッション決定ツール</h1>
+            <p class="text-lg">最強の作戦を、最高のミッションに進化させよう！</p>
+        </header>
+
+        <main>
+            <!-- STEP 1: Input Strategies -->
+            <section id="step1" class="card p-8">
+                <h2 class="text-2xl font-bold step-title">STEP 1：4つの作戦案を入力しよう</h2>
+                <p class="mb-6 text-gray-700">クロスSWOT分析で考えた4つの作戦（積極策、差別化策など）を、それぞれ下のボックスに入力してください。</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="strategy1" class="font-bold">作戦①：積極策</label>
+                        <textarea id="strategy1" class="w-full h-24 p-2 mt-1 border border-[#DEB887] rounded"></textarea>
+                    </div>
+                    <div>
+                        <label for="strategy2" class="font-bold">作戦②：差別化策</label>
+                        <textarea id="strategy2" class="w-full h-24 p-2 mt-1 border border-[#DEB887] rounded"></textarea>
+                    </div>
+                    <div>
+                        <label for="strategy3" class="font-bold">作戦③：改善策</label>
+                        <textarea id="strategy3" class="w-full h-24 p-2 mt-1 border border-[#DEB887] rounded"></textarea>
+                    </div>
+                     <div>
+                        <label for="strategy4" class="font-bold">作戦④：回避策</label>
+                        <textarea id="strategy4" class="w-full h-24 p-2 mt-1 border border-[#DEB887] rounded"></textarea>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button id="goToStep2" class="btn-primary">次のステップへ</button>
+                </div>
+            </section>
+
+            <!-- STEP 2: Select Best Strategy -->
+            <section id="step2" class="card p-8 hidden">
+                <h2 class="text-2xl font-bold step-title">STEP 2：最強の作戦を1つだけ選ぼう</h2>
+                <p class="mb-6 text-gray-700">グループで話し合い、「一番ワクワクするか？」「実現できそうか？」という視点で、挑戦したい作戦を1つクリックして選んでください。</p>
+                <div id="selection-container" class="grid md:grid-cols-2 gap-6">
+                    <!-- Cards will be generated by JS -->
+                </div>
+                <div class="text-center mt-8">
+                    <button id="goToStep3" class="btn-primary" disabled>ミッションを作成する</button>
+                </div>
+            </section>
+            
+            <!-- STEP 3: Formulate Mission -->
+            <section id="step3" class="card p-8 hidden">
+                <h2 class="text-2xl font-bold step-title">STEP 3：ミッションを言語化しよう</h2>
+                <p class="mb-4 text-gray-700">選んだ作戦をもとに、下の「魔法の型」を埋めて、探究ミッションを完成させてください。</p>
+                <div class="bg-[#fdfaf2] p-4 rounded-md border border-dashed border-[#DEB887] mb-6">
+                    <h3 class="font-bold">選んだ作戦：</h3>
+                    <p id="selectedStrategyText" class="mt-1"></p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label for="missionWho" class="text-lg font-bold">私たちは、 [ 誰の ]</label>
+                        <input type="text" id="missionWho" class="w-full p-2 mt-1 border border-[#DEB887] rounded" placeholder="例：部活動に本気で打ち込みたい1年生">
+                    </div>
+                    <div>
+                        <label for="missionWhat" class="text-lg font-bold">が抱えている、 [ どんな課題 ] を</label>
+                        <textarea id="missionWhat" class="w-full h-20 p-2 mt-1 border border-[#DEB887] rounded" placeholder="例：先輩後輩の垣根があって、改善案を言い出せないという課題"></textarea>
+                    </div>
+                     <div>
+                        <label for="missionHow" class="text-lg font-bold">、 [ どんな方法で ] 解決します。</label>
+                        <textarea id="missionHow" class="w-full h-20 p-2 mt-1 border border-[#DEB887] rounded" placeholder="例：新しいコミュニケーションツールや匿名の意見箱を導入する方法"></textarea>
+                    </div>
+                </div>
+                 <div class="text-center mt-8">
+                    <button id="goToStep4" class="btn-primary">ミッションを決定する！</button>
+                </div>
+            </section>
+
+            <!-- STEP 4: Submit Mission -->
+            <section id="step4" class="card p-8 hidden">
+                <h2 class="text-2xl font-bold step-title">STEP 4：ミッション完成＆提出</h2>
+                <p class="mb-6 text-gray-700">素晴らしいミッションが完成しました！下のボックスの内容をコピーして、先生に提出しましょう。</p>
+                <div id="finalMissionOutput" class="bg-white p-6 rounded-lg border-2 border-[#8FBC8F] text-lg leading-relaxed">
+                    <!-- Final mission will be generated by JS -->
+                </div>
+                <div class="flex justify-center items-center mt-8 space-x-4">
+                    <button id="copyButton" class="btn-primary">テキストをコピー</button>
+                    <button onclick="window.print()" class="btn-primary btn-secondary">このページを印刷</button>
+                    <button id="restartButton" class="btn-primary btn-secondary">最初からやり直す</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+
+        const goToStep2Btn = document.getElementById('goToStep2');
+        const goToStep3Btn = document.getElementById('goToStep3');
+        const goToStep4Btn = document.getElementById('goToStep4');
+        const copyButton = document.getElementById('copyButton');
+        const restartButton = document.getElementById('restartButton');
+
+        let strategies = [];
+        let selectedStrategy = null;
+
+        goToStep2Btn.addEventListener('click', () => {
+            strategies = [
+                document.getElementById('strategy1').value,
+                document.getElementById('strategy2').value,
+                document.getElementById('strategy3').value,
+                document.getElementById('strategy4').value
+            ];
+
+            if (strategies.every(s => s.trim() === '')) {
+                alert('少なくとも1つの作戦を入力してください。');
+                return;
+            }
+
+            const selectionContainer = document.getElementById('selection-container');
+            selectionContainer.innerHTML = '';
+            const strategyTitles = ['積極策', '差別化策', '改善策', '回避策'];
+
+            strategies.forEach((strategy, index) => {
+                if (strategy.trim() !== '') {
+                    const card = document.createElement('div');
+                    card.className = 'selection-card p-4 rounded-lg';
+                    card.innerHTML = `<h4 class="font-bold">【作戦${index + 1}：${strategyTitles[index]}】</h4><p class="mt-2">${strategy}</p>`;
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.selection-card').forEach(c => c.classList.remove('selected'));
+                        card.classList.add('selected');
+                        selectedStrategy = strategy;
+                        goToStep3Btn.disabled = false;
+                    });
+                    selectionContainer.appendChild(card);
+                }
+            });
+
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden');
+        });
+
+        goToStep3Btn.addEventListener('click', () => {
+            if (selectedStrategy) {
+                document.getElementById('selectedStrategyText').textContent = selectedStrategy;
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+            } else {
+                alert('作戦を1つ選択してください。');
+            }
+        });
+
+        goToStep4Btn.addEventListener('click', () => {
+            const who = document.getElementById('missionWho').value;
+            const what = document.getElementById('missionWhat').value;
+            const how = document.getElementById('missionHow').value;
+
+            if (!who || !what || !how) {
+                alert('すべての項目を入力してください。');
+                return;
+            }
+
+            const finalMissionHtml = `
+                <p class="font-bold">私たちは、</p>
+                <p class="my-2 pl-4 border-l-4 border-[#DEB887]"><span class="font-extrabold text-xl">${who}</span></p>
+                <p class="font-bold">が抱えている、</p>
+                <p class="my-2 pl-4 border-l-4 border-[#DEB887]"><span class="font-extrabold text-xl">${what}</span></p>
+                <p class="font-bold">を、</p>
+                <p class="my-2 pl-4 border-l-4 border-[#DEB887]"><span class="font-extrabold text-xl">${how}</span></p>
+                <p class="font-bold text-right">で解決（または改善）することを探究します。</p>
+            `;
+            
+            document.getElementById('finalMissionOutput').innerHTML = finalMissionHtml;
+
+            step3.classList.add('hidden');
+            step4.classList.remove('hidden');
+        });
+        
+        copyButton.addEventListener('click', () => {
+            const missionText = `
+私たちは、
+[${document.getElementById('missionWho').value}]
+が抱えている、
+[${document.getElementById('missionWhat').value}]
+を、
+[${document.getElementById('missionHow').value}]
+で解決（または改善）することを探究します。
+            `.trim();
+            
+            navigator.clipboard.writeText(missionText).then(() => {
+                copyButton.textContent = 'コピーしました！';
+                setTimeout(() => { copyButton.textContent = 'テキストをコピー'; }, 2000);
+            }).catch(err => {
+                alert('コピーに失敗しました。');
+            });
+        });
+
+        restartButton.addEventListener('click', () => {
+            window.location.reload();
+        });
+
+    </script>
+</body>
+</html>
